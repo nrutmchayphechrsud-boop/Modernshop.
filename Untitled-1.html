@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODA - Premium Fashion Store</title>
+    
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#111111',
+                        secondary: '#F9FAFB',
+                        accent: '#D4AF37', // Gold Premium
+                        danger: '#EF4444',
+                        muted: '#9CA3AF'
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.6s ease-out forwards',
+                        'pop': 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'slide-in-right': 'slideInRight 0.4s ease-out forwards',
+                        'float': 'float 3s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.9)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        slideInRight: {
+                            '0%': { transform: 'translateX(100%)' },
+                            '100%': { transform: 'translateX(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Smooth Scroll */
+        html { scroll-behavior: smooth; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #999; }
+
+        /* Page Transitions */
+        .page-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+            opacity: 1;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Product Card Hover */
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .product-card .actions {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+        .product-card:hover .actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Toast */
+        #toast {
+            visibility: hidden;
+            min-width: 280px;
+            background-color: #1a1a1a;
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 16px 24px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            bottom: 50px;
+        }
+        
+        /* Loading Spinner */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #D4AF37;
+            width: 24px;
+            height: 24px;
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-white antialiased selection:bg-accent selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-40 glass shadow-sm transition-all duration-300 border-b border-gray-100" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 cursor-pointer group" onclick="router('home')">
+                    <h1 class="text-3xl font-bold tracking-tighter text-primary group-hover:text-accent transition-colors duration-300">MODA<span class="text-accent text-4xl">.</span></h1>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-10">
+                    <button onclick="router('home')" class="text-gray-500 hover:text-primary font-medium transition relative group">
+                        หน้าหลัก
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full"></span>
+                    </button>
+                    <button onclick="filterCategory('men')" class="text-gray-500 hover:text-primary font-medium transition relative group">
+                        ผู้ชาย
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full"></span>
+                    </button>
+                    <button onclick="filterCategory('women')" class="text-gray-500 hover:text-primary font-medium transition relative group">
+                        ผู้หญิง
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full"></span>
+                    </button>
+                    <button onclick="filterCategory('kids')" class="text-gray-500 hover:text-primary font-medium transition relative group">
+                        เด็ก
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full"></span>
+                    </button>
+                    <button onclick="router('contact')" class="text-gray-500 hover:text-primary font-medium transition relative group">
+                        ติดต่อเรา
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full"></span>
+                    </button>
+                </div>
+
+                <!-- Icons -->
+                <div class="flex items-center space-x-6">
+                    <button onclick="router('member')" class="text-gray-600 hover:text-primary transition hover:scale-110">
+                        <i class="fa-regular fa-user text-xl"></i>
+                    </button>
+                    <button onclick="toggleCart()" class="text-gray-600 hover:text-primary transition relative hover:scale-110">
+                        <i class="fa-solid fa-bag-shopping text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1.5 -right-1.5 bg-accent text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center transform scale-0 transition-transform duration-300 shadow-md">0</span>
+                    </button>
+                    <button class="md:hidden text-gray-600 focus:outline-none" onclick="toggleMobileMenu()">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t absolute w-full left-0 animate-fade-in-up">
+            <div class="px-4 pt-2 pb-4 space-y-2">
+                <a onclick="router('home'); toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg">หน้าหลัก</a>
+                <a onclick="filterCategory('men'); toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg">ผู้ชาย</a>
+                <a onclick="filterCategory('women'); toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg">ผู้หญิง</a>
+                <a onclick="filterCategory('kids'); toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg">เด็ก</a>
+                <a onclick="router('contact'); toggleMobileMenu()" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg">ติดต่อเรา</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 min-h-screen">
+        
+        <!-- SECTION: HOME -->
+        <section id="home" class="page-section active">
+            <!-- Hero Banner -->
+            <div class="relative h-[85vh] w-full overflow-hidden">
+                <!-- Background with Parallax effect (simulated via fixed attachment or js, here just cover) -->
+                <div class="absolute inset-0 bg-cover bg-center transform transition-transform duration-[10s] hover:scale-105" 
+                     style="background-image: url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');">
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60 flex flex-col justify-center items-center text-center px-4">
+                    <span class="text-white/90 text-sm md:text-lg tracking-[0.3em] mb-4 uppercase animate-fade-in-up" style="animation-delay: 0.1s;">Summer Collection 2025</span>
+                    <h2 class="text-5xl md:text-8xl font-bold text-white mb-6 animate-fade-in-up drop-shadow-lg" style="animation-delay: 0.3s;">ELEGANCE<br><span class="text-accent italic font-serif">REDEFINED</span></h2>
+                    <p class="text-gray-200 max-w-lg mb-10 text-lg animate-fade-in-up" style="animation-delay: 0.5s;">ค้นพบสไตล์ที่สะท้อนความเป็นคุณ กับคอลเลคชั่นใหม่ล่าสุดที่ผสานความหรูหราและความสบายเข้าด้วยกัน</p>
+                    <button onclick="router('shop-all')" class="group bg-white text-primary px-10 py-4 rounded-full font-semibold hover:bg-accent hover:text-white transition duration-300 shadow-lg hover:shadow-accent/50 animate-fade-in-up flex items-center gap-2" style="animation-delay: 0.7s;">
+                        ช้อปสินค้าทั้งหมด <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Categories Grid -->
+            <div class="max-w-7xl mx-auto px-4 py-24">
+                <div class="flex flex-col items-center mb-16 animate-fade-in-up">
+                    <h3 class="text-4xl font-bold text-center mb-4">หมวดหมู่ยอดนิยม</h3>
+                    <div class="w-20 h-1 bg-accent rounded-full"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Men -->
+                    <div class="group relative h-[500px] overflow-hidden rounded-2xl cursor-pointer shadow-lg animate-fade-in-up" onclick="filterCategory('men')" style="animation-delay: 0.2s;">
+                        <img src="https://inwfile.com/s-do/5h711y.jpg" alt="Men" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h4 class="text-white text-4xl font-bold mb-2">ผ้ชาย</h4>
+                            <p class="text-gray-200 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                เลือกชมสินค้า <i class="fa-solid fa-arrow-right"></i>
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Women -->
+                    <div class="group relative h-[500px] overflow-hidden rounded-2xl cursor-pointer shadow-lg animate-fade-in-up" onclick="filterCategory('women')" style="animation-delay: 0.4s;">
+                        <img src="https://www.lemon8-app.com/seo/image?item_id=7393738696002028048&index=0&sign=6b6646c937153f31bbc3f143451280b1" alt="Women" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h4 class="text-white text-4xl font-bold mb-2">ผู้หญิง</h4>
+                            <p class="text-gray-200 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                เลือกชมสินค้า <i class="fa-solid fa-arrow-right"></i>
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Kids -->
+                    <div class="group relative h-[500px] overflow-hidden rounded-2xl cursor-pointer shadow-lg animate-fade-in-up" onclick="filterCategory('kids')" style="animation-delay: 0.6s;">
+                        <img src="https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80" alt="Kids" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300"></div>
+                        <div class="absolute bottom-0 left-0 w-full p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            <h4 class="text-white text-4xl font-bold mb-2">เด็ก</h4>
+                            <p class="text-gray-200 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                เลือกชมสินค้า <i class="fa-solid fa-arrow-right"></i>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Products -->
+            <div class="bg-secondary py-24">
+                <div class="max-w-7xl mx-auto px-4">
+                    <div class="flex justify-between items-end mb-12">
+                        <div>
+                            <h3 class="text-3xl font-bold mb-2">New Arrivals</h3>
+                            <p class="text-gray-500">อัปเดตเทรนด์ใหม่ก่อนใคร</p>
+                        </div>
+                        <button onclick="router('shop-all')" class="text-primary font-semibold hover:text-accent transition border-b-2 border-transparent hover:border-accent pb-1">ดูทั้งหมด</button>
+                    </div>
+                    <!-- Dynamic Featured Product Grid -->
+                    <div id="featured-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <!-- JS renders this -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: SHOP (LISTING) -->
+        <section id="shop-listing" class="page-section">
+            <div class="bg-primary text-white pt-24 pb-16 relative overflow-hidden">
+                <div class="absolute top-0 right-0 opacity-10 transform translate-x-1/3 -translate-y-1/2">
+                    <i class="fa-solid fa-shirt text-[400px]"></i>
+                </div>
+                <div class="max-w-7xl mx-auto px-4 text-center relative z-10">
+                    <h2 id="shop-title" class="text-5xl font-bold mb-4 tracking-tight animate-fade-in-up">สินค้าทั้งหมด</h2>
+                    <p class="text-gray-400 text-lg max-w-2xl mx-auto animate-fade-in-up" style="animation-delay: 0.1s;">พบกับคอลเลคชั่นที่คัดสรรมาอย่างดีเพื่อคุณ เลือกซื้อเสื้อผ้าคุณภาพพรีเมียมในราคาที่จับต้องได้</p>
+                </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 py-12 flex flex-col md:flex-row gap-10">
+                <!-- Sidebar Filters -->
+                <div class="w-full md:w-1/4 animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100 sticky top-28">
+                        <h4 class="font-bold text-xl mb-6 border-b pb-4">Filters</h4>
+                        <div class="space-y-3">
+                            <button onclick="filterCategory('all')" class="w-full text-left py-3 px-4 rounded-lg hover:bg-gray-50 hover:text-accent text-gray-600 transition flex justify-between items-center group">
+                                ทั้งหมด <span class="text-xs bg-gray-100 group-hover:bg-white px-2 py-1 rounded text-gray-400 group-hover:text-accent">All</span>
+                            </button>
+                            <button onclick="filterCategory('men')" class="w-full text-left py-3 px-4 rounded-lg hover:bg-gray-50 hover:text-accent text-gray-600 transition flex justify-between items-center group">
+                                ผู้ชาย <i class="fa-solid fa-person text-gray-300 group-hover:text-accent"></i>
+                            </button>
+                            <button onclick="filterCategory('women')" class="w-full text-left py-3 px-4 rounded-lg hover:bg-gray-50 hover:text-accent text-gray-600 transition flex justify-between items-center group">
+                                ผู้หญิง <i class="fa-solid fa-person-dress text-gray-300 group-hover:text-accent"></i>
+                            </button>
+                            <button onclick="filterCategory('kids')" class="w-full text-left py-3 px-4 rounded-lg hover:bg-gray-50 hover:text-accent text-gray-600 transition flex justify-between items-center group">
+                                เด็ก <i class="fa-solid fa-child text-gray-300 group-hover:text-accent"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="w-full md:w-3/4">
+                    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 pb-10">
+                        <!-- JS renders this -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: PRODUCT DETAIL MODAL -->
+        <div id="product-modal" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="closeProductModal()"></div>
+            <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+                <div class="bg-white w-full max-w-5xl h-[90vh] md:h-auto md:max-h-[85vh] rounded-2xl shadow-2xl flex flex-col md:flex-row overflow-hidden pointer-events-auto transform scale-95 opacity-0 transition-all duration-300" id="product-modal-content">
+                    
+                    <!-- Close Button -->
+                    <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 w-10 h-10 bg-white/80 rounded-full flex items-center justify-center hover:bg-white hover:text-danger transition shadow-md">
+                        <i class="fa-solid fa-times text-xl"></i>
+                    </button>
+
+                    <!-- Gallery Section (Left) -->
+                    <div class="w-full md:w-3/5 bg-gray-100 flex flex-col h-full">
+                        <div class="flex-1 relative overflow-hidden group">
+                            <img id="modal-main-image" src="" class="w-full h-full object-cover transition duration-500 cursor-zoom-in">
+                        </div>
+                        <!-- Thumbnail Grid (6 images simulation) -->
+                        <div class="p-4 grid grid-cols-6 gap-2 bg-white border-t">
+                            <img onclick="switchImage(this)" class="thumbnail h-16 w-full object-cover rounded cursor-pointer border-2 border-transparent hover:border-accent opacity-70 hover:opacity-100 transition" src="">
+                            <img onclick="switchImage(this)" class="thumbnail h-16 w-full object-cover rounded cursor-pointer border-2 border-transparent hover:border-accent opacity-70 hover:opacity-100 transition" src="">
+                            <img onclick="switchImage(this)" class="thumbnail h-16 w-full object-cover rounded cursor-pointer border-2 border-transparent hover:border-accent opacity-70 hover:opacity-100 transition" src="">
+                            <img onclick="switchImage(this)" class="thumbnail h-16 w-full object-cover rounded cursor-pointer border-2 border-transparent hover:border-accent opacity-70 hover:opacity-100 transition" src="">
+                            <img onclick="switchImage(this)" class="thumbnail h-16 w-full object-cover rounded cursor-pointer border-2 border-transparent hover:border-accent opacity-70 hover:opacity-100 transition" src="">
+                            <img onclick="switchImage(this)" class="thumbnail h-16 w-full object-cover rounded cursor-pointer border-2 border-transparent hover:border-accent opacity-70 hover:opacity-100 transition" src="">
+                        </div>
+                    </div>
+
+                    <!-- Details Section (Right) -->
+                    <div class="w-full md:w-2/5 p-8 flex flex-col h-full overflow-y-auto bg-white">
+                        <div class="mb-auto">
+                            <span id="modal-category" class="text-sm font-bold text-accent uppercase tracking-wider mb-2 block">Category</span>
+                            <h2 id="modal-title" class="text-3xl font-bold text-gray-900 mb-2 leading-tight">Product Name</h2>
+                            <div class="flex items-center gap-2 mb-4">
+                                <div class="text-yellow-400 text-sm">
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star-half-stroke"></i>
+                                </div>
+                                <span class="text-gray-400 text-sm">(4.8/5 รีวิว)</span>
+                            </div>
+                            <p id="modal-price" class="text-3xl font-bold text-primary mb-6">0 ฿</p>
+                            
+                            <p class="text-gray-600 mb-6 leading-relaxed text-sm">
+                                สัมผัสความสบายและสไตล์ที่ลงตัว ด้วยเนื้อผ้าคุณภาพเยี่ยม ตัดเย็บอย่างพิถีพิถัน เหมาะสำหรับสวมใส่ในทุกโอกาสของคุณ 
+                                สินค้าชิ้นนี้ได้รับการออกแบบมาเพื่อให้คุณมั่นใจในทุกการเคลื่อนไหว
+                            </p>
+
+                            <!-- Selectors -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-bold text-gray-700 mb-2">สี (Color)</label>
+                                <div class="flex gap-3">
+                                    <button class="w-8 h-8 rounded-full bg-black border-2 border-gray-200 focus:ring-2 focus:ring-offset-2 focus:ring-black"></button>
+                                    <button class="w-8 h-8 rounded-full bg-blue-900 border-2 border-gray-200 focus:ring-2 focus:ring-offset-2 focus:ring-blue-900"></button>
+                                    <button class="w-8 h-8 rounded-full bg-gray-400 border-2 border-gray-200 focus:ring-2 focus:ring-offset-2 focus:ring-gray-400"></button>
+                                </div>
+                            </div>
+
+                            <div class="mb-8">
+                                <label class="block text-sm font-bold text-gray-700 mb-2">ขนาด (Size)</label>
+                                <div class="flex gap-2">
+                                    <button class="w-10 h-10 border rounded hover:border-accent hover:text-accent focus:bg-primary focus:text-white transition">S</button>
+                                    <button class="w-10 h-10 border rounded hover:border-accent hover:text-accent focus:bg-primary focus:text-white transition">M</button>
+                                    <button class="w-10 h-10 border rounded hover:border-accent hover:text-accent focus:bg-primary focus:text-white transition">L</button>
+                                    <button class="w-10 h-10 border rounded hover:border-accent hover:text-accent focus:bg-primary focus:text-white transition">XL</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="pt-6 border-t mt-4">
+                            <div class="flex gap-4">
+                                <button id="modal-add-btn" class="flex-1 bg-primary text-white py-4 rounded-xl font-bold hover:bg-accent transition transform hover:-translate-y-1 shadow-lg">
+                                    <i class="fa-solid fa-cart-shopping mr-2"></i> ใส่ตะกร้า
+                                </button>
+                                <button class="w-14 h-14 border border-gray-200 rounded-xl flex items-center justify-center text-gray-400 hover:text-danger hover:border-danger transition">
+                                    <i class="fa-regular fa-heart text-xl"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: MEMBER -->
+        <section id="member" class="page-section">
+            <div class="min-h-screen flex items-center justify-center bg-secondary py-12 px-4 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+                <div class="glass p-10 rounded-3xl shadow-2xl w-full max-w-md relative overflow-hidden animate-fade-in-up">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary via-accent to-primary"></div>
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold text-primary mb-2">Welcome Back</h2>
+                        <p class="text-gray-500">เข้าสู่ระบบเพื่อรับสิทธิพิเศษมากมาย</p>
+                    </div>
+
+                    <!-- Login Form Mockup -->
+                    <div id="login-form">
+                        <div class="space-y-5">
+                            <div class="relative">
+                                <i class="fa-regular fa-envelope absolute left-4 top-3.5 text-gray-400"></i>
+                                <input class="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition" id="email" type="email" placeholder="อีเมลของคุณ">
+                            </div>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-4 top-3.5 text-gray-400"></i>
+                                <input class="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition" id="password" type="password" placeholder="รหัสผ่าน">
+                            </div>
+                            <div class="flex justify-between text-sm text-gray-500">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-accent focus:ring-accent"> จำฉันไว้
+                                </label>
+                                <a href="#" class="hover:text-accent">ลืมรหัสผ่าน?</a>
+                            </div>
+                            <button onclick="simulateLogin()" class="w-full bg-primary hover:bg-gray-800 text-white font-bold py-3.5 rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5">
+                                เข้าสู่ระบบ
+                            </button>
+                        </div>
+                        <div class="mt-8 text-center">
+                            <p class="text-sm text-gray-600">ยังไม่มีบัญชี? <a href="#" class="text-accent font-bold hover:underline">สมัครสมาชิก</a></p>
+                        </div>
+                    </div>
+
+                    <!-- Logged In State -->
+                    <div id="user-profile" class="hidden text-center animate-fade-in-up">
+                        <div class="w-28 h-28 bg-gradient-to-br from-accent to-yellow-600 rounded-full mx-auto mb-4 p-1">
+                            <div class="w-full h-full bg-white rounded-full overflow-hidden p-1">
+                                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&auto=format&fit=crop&w=880&q=80" alt="User" class="w-full h-full object-cover rounded-full">
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-1">คุณลูกค้า VIP</h3>
+                        <p class="text-accent font-semibold mb-8 flex justify-center items-center gap-2"><i class="fa-solid fa-crown"></i> Platinum Member</p>
+                        
+                        <div class="space-y-3">
+                            <button class="w-full bg-white border border-gray-200 hover:bg-gray-50 text-left px-6 py-4 rounded-xl font-medium transition flex items-center justify-between group shadow-sm">
+                                <span><i class="fa-solid fa-box-open mr-3 text-gray-400 group-hover:text-accent"></i> ประวัติการสั่งซื้อ</span>
+                                <i class="fa-solid fa-chevron-right text-gray-300"></i>
+                            </button>
+                            <button class="w-full bg-white border border-gray-200 hover:bg-gray-50 text-left px-6 py-4 rounded-xl font-medium transition flex items-center justify-between group shadow-sm">
+                                <span><i class="fa-solid fa-location-dot mr-3 text-gray-400 group-hover:text-accent"></i> ที่อยู่จัดส่ง</span>
+                                <i class="fa-solid fa-chevron-right text-gray-300"></i>
+                            </button>
+                            <button onclick="simulateLogout()" class="w-full bg-red-50 text-danger hover:bg-red-100 py-3.5 rounded-xl font-bold transition mt-4">
+                                ออกจากระบบ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: CHECKOUT -->
+        <section id="checkout" class="page-section">
+            <div class="max-w-5xl mx-auto px-4 py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold mb-2">ชำระเงิน (Checkout)</h2>
+                    <div class="flex justify-center items-center gap-4 text-sm text-gray-400">
+                        <span class="text-accent font-bold"><i class="fa-solid fa-cart-shopping"></i> ตะกร้า</span>
+                        <span class="w-8 h-[1px] bg-gray-300"></span>
+                        <span class="text-primary font-bold"><i class="fa-regular fa-credit-card"></i> ชำระเงิน</span>
+                        <span class="w-8 h-[1px] bg-gray-300"></span>
+                        <span><i class="fa-solid fa-check"></i> เสร็จสิ้น</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+                    <!-- Billing Info -->
+                    <div class="md:col-span-7 bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fa-regular fa-address-card text-accent"></i> ที่อยู่จัดส่ง</h3>
+                        <form id="checkout-form" onsubmit="event.preventDefault(); processPayment();">
+                            <div class="grid grid-cols-2 gap-5 mb-5">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">ชื่อ</label>
+                                    <input required type="text" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent focus:border-transparent transition bg-gray-50 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">นามสกุล</label>
+                                    <input required type="text" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent focus:border-transparent transition bg-gray-50 focus:bg-white">
+                                </div>
+                            </div>
+                            <div class="mb-5">
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">ที่อยู่</label>
+                                <textarea required rows="3" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent focus:border-transparent transition bg-gray-50 focus:bg-white"></textarea>
+                            </div>
+                            <div class="mb-8">
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">เบอร์โทรศัพท์</label>
+                                <input required type="tel" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-accent focus:border-transparent transition bg-gray-50 focus:bg-white">
+                            </div>
+
+                            <h3 class="text-xl font-bold mb-6 flex items-center gap-2 border-t pt-6"><i class="fa-solid fa-wallet text-accent"></i> วิธีการชำระเงิน</h3>
+                            <div class="space-y-4 mb-6">
+                                <label class="group flex items-center space-x-4 p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-accent hover:bg-yellow-50/50 transition relative overflow-hidden">
+                                    <input type="radio" name="payment" value="credit" checked class="text-accent focus:ring-accent h-5 w-5">
+                                    <div class="flex-1">
+                                        <span class="font-bold block text-gray-800">บัตรเครดิต/เดบิต/แสกนจ่าย(PromptPay)</span>
+                                        <span class="text-xs text-gray-500">รองรับ Visa, Mastercard, JCB</span>
+                                    </div>
+                                    <div class="text-2xl text-gray-400 flex gap-2">
+                                        <i class="fa-brands fa-cc-visa group-hover:text-blue-600 transition"></i>
+                                        <i class="fa-brands fa-cc-mastercard group-hover:text-red-500 transition"></i>
+                                    </div>
+                                </label>
+                                <label class="group flex items-center space-x-4 p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-accent hover:bg-yellow-50/50 transition">
+                                    <input type="radio" name="payment" value="qrcode" class="text-accent focus:ring-accent h-5 w-5">
+                                    <div class="flex-1">
+                                        <span class="font-bold block text-gray-800">ชำระเงินปลายทาง</span>
+                                        <span class="text-xs text-gray-500">รวดเร็ว ปลอดภัย ทันใจคุณ</span>
+                                    </div>
+                                    <i class="fa-solid fa-qrcode text-2xl text-gray-400 group-hover:text-blue-900 transition"></i>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="w-full bg-primary text-white py-4 rounded-xl font-bold text-lg hover:bg-gray-800 transition duration-300 shadow-lg transform hover:-translate-y-1">
+                                ยืนยันการสั่งซื้อ (<span id="checkout-total-btn">0</span> บาท)
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="md:col-span-5">
+                        <div class="bg-gray-50 p-8 rounded-2xl border border-gray-200 sticky top-28">
+                            <h3 class="text-xl font-bold mb-6">สรุปคำสั่งซื้อ</h3>
+                            <div id="checkout-items" class="space-y-4 mb-6 max-h-80 overflow-y-auto pr-2 custom-scroll">
+                                <!-- JS populates this -->
+                            </div>
+                            <div class="border-t border-dashed border-gray-300 pt-4 space-y-3 text-sm">
+                                <div class="flex justify-between text-gray-600">
+                                    <span>ยอดรวมสินค้า</span>
+                                    <span id="checkout-subtotal">0 ฿</span>
+                                </div>
+                                <div class="flex justify-between text-gray-600">
+                                    <span>ค่าจัดส่ง</span>
+                                    <span>50 ฿</span>
+                                </div>
+                                <div class="flex justify-between text-accent">
+                                    <span>ส่วนลด</span>
+                                    <span>0 ฿</span>
+                                </div>
+                                <div class="flex justify-between text-2xl font-bold pt-4 border-t border-gray-300 mt-2 text-primary">
+                                    <span>ยอดสุทธิ</span>
+                                    <span id="checkout-final-total">0 ฿</span>
+                                </div>
+                            </div>
+                            <div class="mt-6 bg-yellow-50 p-3 rounded-lg flex items-start gap-3 text-xs text-yellow-800 border border-yellow-100">
+                                <i class="fa-solid fa-shield-halved mt-0.5"></i>
+                                <p>ข้อมูลการชำระเงินของคุณปลอดภัยด้วยระบบเข้ารหัสมาตรฐานสากล (จำลอง)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: CONTACT -->
+        <section id="contact" class="page-section">
+            <div class="bg-primary text-white py-20 text-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-30"></div>
+                <h2 class="text-5xl font-bold mb-4 relative z-10 animate-fade-in-up">ติดต่อเรา</h2>
+                <p class="text-gray-400 relative z-10 animate-fade-in-up">เราพร้อมช่วยเหลือคุณตลอด 24 ชั่วโมง</p>
+            </div>
+            <div class="max-w-6xl mx-auto px-4 py-16 grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="animate-fade-in-up">
+                    <h3 class="text-2xl font-bold mb-8 text-primary">ข้อมูลติดต่อ</h3>
+                    <div class="space-y-8">
+                        <div class="flex items-start group">
+                            <div class="w-14 h-14 bg-white shadow-md rounded-2xl flex items-center justify-center text-accent mr-6 group-hover:bg-accent group-hover:text-white transition duration-300">
+                                <i class="fa-solid fa-location-dot text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-1">ที่อยู่ร้าน (Head Office)</h4>
+                                <p class="text-gray-600">123 อาคารแฟชั่นทาวเวอร์ ชั้น 15<br>ถนนสุขุมวิท, เขตวัฒนา, กรุงเทพมหานคร 10110</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start group">
+                            <div class="w-14 h-14 bg-white shadow-md rounded-2xl flex items-center justify-center text-accent mr-6 group-hover:bg-accent group-hover:text-white transition duration-300">
+                                <i class="fa-solid fa-phone text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-1">เบอร์โทรศัพท์</h4>
+                                <p class="text-gray-600 text-lg">02-123-4567</p>
+                                <p class="text-gray-400 text-sm">บริการทุกวัน 09:00 - 20:00 น.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start group">
+                            <div class="w-14 h-14 bg-white shadow-md rounded-2xl flex items-center justify-center text-accent mr-6 group-hover:bg-accent group-hover:text-white transition duration-300">
+                                <i class="fa-solid fa-envelope text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-1">อีเมล</h4>
+                                <p class="text-gray-600">support@moda-store.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="animate-slide-in-right">
+                    <form class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100">
+                        <h3 class="text-2xl font-bold mb-6 text-primary">ส่งข้อความถึงเรา</h3>
+                        <div class="mb-5">
+                            <input type="text" placeholder="ชื่อของคุณ" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 focus:outline-none focus:border-accent focus:bg-white transition">
+                        </div>
+                        <div class="mb-5">
+                            <input type="email" placeholder="อีเมล" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 focus:outline-none focus:border-accent focus:bg-white transition">
+                        </div>
+                        <div class="mb-6">
+                            <textarea rows="4" placeholder="ข้อความของคุณ" class="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 focus:outline-none focus:border-accent focus:bg-white transition"></textarea>
+                        </div>
+                        <button type="button" onclick="showToast('ทางเราได้รับข้อความแล้ว จะติดต่อกลับโดยเร็วที่สุด!')" class="w-full bg-primary text-white py-4 rounded-xl font-bold hover:bg-accent transition duration-300 shadow-lg">ส่งข้อความ</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#0f0f0f] text-white pt-20 pb-10 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            <div>
+                <h2 class="text-3xl font-bold mb-6">MODA<span class="text-accent">.</span></h2>
+                <p class="text-gray-400 text-sm leading-relaxed mb-6">ผู้นำด้านแฟชั่นออนไลน์ รวบรวมเสื้อผ้าคุณภาพสูงจากดีไซเนอร์ทั่วโลก ส่งตรงถึงหน้าบ้านคุณ ด้วยความใส่ใจในทุกรายละเอียด</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-accent hover:text-white transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-accent hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-accent hover:text-white transition"><i class="fa-brands fa-twitter"></i></a>
+                </div>
+            </div>
+            <div>
+                <h3 class="font-bold text-lg mb-6 border-l-4 border-accent pl-3">เมนู</h3>
+                <ul class="space-y-3 text-gray-400 text-sm">
+                    <li><a href="#" onclick="router('home')" class="hover:text-accent transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> หน้าหลัก</a></li>
+                    <li><a href="#" onclick="router('shop-all')" class="hover:text-accent transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> สินค้าใหม่</a></li>
+                    <li><a href="#" onclick="filterCategory('men')" class="hover:text-accent transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> ผู้ชาย</a></li>
+                    <li><a href="#" onclick="filterCategory('women')" class="hover:text-accent transition flex items-center gap-2"><i class="fa-solid fa-angle-right text-xs"></i> ผู้หญิง</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-bold text-lg mb-6 border-l-4 border-accent pl-3">ช่วยเหลือ</h3>
+                <ul class="space-y-3 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-accent transition">ติดตามสถานะคำสั่งซื้อ</a></li>
+                    <li><a href="#" class="hover:text-accent transition">การจัดส่งสินค้า</a></li>
+                    <li><a href="#" class="hover:text-accent transition">การเปลี่ยน/คืนสินค้า</a></li>
+                    <li><a href="#" class="hover:text-accent transition">ไซส์ไกด์</a></li>
+                    <li><a href="#" class="hover:text-accent transition">คำถามที่พบบ่อย (FAQ)</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-bold text-lg mb-6 border-l-4 border-accent pl-3">Newsletter</h3>
+                <p class="text-gray-400 text-sm mb-4">รับข่าวสารและโปรโมชั่นพิเศษก่อนใคร</p>
+                <div class="flex relative">
+                    <input type="email" placeholder="อีเมลของคุณ" class="bg-gray-800 text-white px-4 py-3 rounded-lg w-full focus:outline-none focus:ring-1 focus:ring-accent">
+                    <button class="absolute right-1 top-1 bottom-1 bg-accent text-white px-4 rounded-md hover:bg-yellow-600 transition"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-gray-800 text-center pt-8 text-gray-500 text-sm">
+            &copy; 2025 MODA Fashion Store. All rights reserved. <br> Designed for Demonstration purpose.
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar Modal -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transform transition-transform duration-300 translate-x-full flex flex-col" id="cart-content">
+            <div class="flex justify-between items-center p-6 border-b bg-primary text-white">
+                <div>
+                    <h2 class="text-xl font-bold">Shopping Cart</h2>
+                    <span id="cart-total-items" class="text-xs text-gray-400 font-normal">0 รายการ</span>
+                </div>
+                <button onclick="toggleCart()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">&times;</button>
+            </div>
+            
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Empty State -->
+                <div class="h-full flex flex-col items-center justify-center text-gray-400">
+                    <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-basket-shopping text-4xl text-gray-300"></i>
+                    </div>
+                    <p class="text-lg font-medium">ตะกร้าของคุณยังว่างอยู่</p>
+                    <p class="text-sm mb-6">มาช้อปปิ้งกันเถอะ!</p>
+                    <button onclick="toggleCart(); router('shop-all')" class="px-6 py-2 border-2 border-primary text-primary rounded-full hover:bg-primary hover:text-white transition font-bold">เลือกซื้อสินค้า</button>
+                </div>
+            </div>
+
+            <div class="border-t p-6 bg-gray-50">
+                <div class="flex justify-between mb-4">
+                    <span class="text-gray-600">ยอดรวม</span>
+                    <span id="cart-total-price" class="text-xl font-bold text-primary">0 ฿</span>
+                </div>
+                <button onclick="goToCheckout()" class="w-full bg-primary text-white py-4 rounded-xl font-bold hover:bg-accent transition shadow-lg flex justify-between px-6 items-center group">
+                    <span>ชำระเงิน</span>
+                    <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">
+        <i class="fa-solid fa-check-circle text-accent mr-2"></i> 
+        <span id="toast-msg">ข้อความแจ้งเตือน</span>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA: EXTENDED MOCK PRODUCTS (6 per category) ---
+        const products = [
+            // Men
+            { id: 1, name: "เสื้อเชิ้ตลินิน Relaxed Fit", price: 890, category: "men", image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=688&q=80" },
+            { id: 2, name: "กางเกงยีนส์ Slim Tapered", price: 1290, category: "men", image: "https://cdn.shopify.com/s/files/1/0626/5720/0351/files/8859286630133_01_ac1283e2-5594-45c8-8735-f8e41cf8dd80_600x.jpg?v=1714709899" },
+            { id: 3, name: "เสื้อยืด Basic Cotton", price: 350, category: "men", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=880&q=80" },
+            { id: 10, name: "แจ็คเก็ตหนัง Biker", price: 2490, category: "men", image: "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=795&q=80" },
+            { id: 13, name: "สูทลำลอง Smart Casual", price: 3500, category: "men", image: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1471&q=80" },
+            { id: 14, name: "กางเกงขาสั้น Chino", price: 590, category: "men", image: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=1470&q=80" },
+            
+            // Women
+            { id: 4, name: "เดรสลายดอกไม้ Summer", price: 990, category: "women", image: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=746&q=80" },
+            { id: 5, name: "เสื้อคลุม Blazer สูททำงาน", price: 1890, category: "women", image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=736&q=80" },
+            { id: 6, name: "กระโปรงพลีทยาว", price: 790, category: "women", image: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=664&q=80" },
+            { id: 11, name: "เดรสออกงานราตรี", price: 2990, category: "women", image: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=724&q=80" },
+            { id: 12, name: "เสื้อไหมพรมคอเต่า", price: 690, category: "women", image: "https://images.unsplash.com/photo-1516762689617-e1cffcef479d?auto=format&fit=crop&w=711&q=80" },
+            { id: 15, name: "เสื้อครอป Top", price: 450, category: "women", image: "https://images.unsplash.com/photo-1503342394128-c104d54dba01?auto=format&fit=crop&w=715&q=80" },
+
+            // Kids
+            { id: 7, name: "ชุดเอี๊ยมยีนส์เด็ก", price: 650, category: "kids", image: "https://down-th.img.susercontent.com/file/aae16090ebfc420decd185134ee66ee3" },
+            { id: 8, name: "เสื้อฮู้ดดี้ลายการ์ตูน", price: 550, category: "kids", image: "https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?auto=format&fit=crop&w=1470&q=80" },
+            { id: 9, name: "รองเท้าผ้าใบเด็ก", price: 850, category: "kids", image: "https://cdn01.pinkoi.com/product/x77qT6kd/0/2/640x530.jpg" },
+            { id: 16, name: "ชุดกระโปรงเจ้าหญิง", price: 990, category: "kids", image: "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=715&q=80" },
+            { id: 17, name: "เสื้อเชิ้ตเด็กชาย", price: 590, category: "kids", image: "https://images.unsplash.com/photo-1519457431-44ccd64a579b?auto=format&fit=crop&w=735&q=80" },
+            { id: 18, name: "หมวกแก๊ปเด็กเท่ๆ", price: 290, category: "kids", image: "https://inwfile.com/s-cs/k9n4f1.jpg" },
+        ];
+
+        // --- STATE ---
+        let cart = [];
+        let currentProduct = null;
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts(products, 'product-grid');
+            renderProducts(products.slice(0, 4), 'featured-products');
+        });
+
+        // --- ROUTER ---
+        function router(pageId) {
+            document.querySelectorAll('.page-section').forEach(s => {
+                s.classList.remove('active');
+            });
+
+            if(pageId === 'shop-all') {
+                document.getElementById('shop-listing').classList.add('active');
+                renderProducts(products, 'product-grid');
+                document.getElementById('shop-title').innerText = "สินค้าทั้งหมด";
+                window.scrollTo(0, 0);
+                return;
+            }
+
+            const target = document.getElementById(pageId === 'shop' ? 'shop-listing' : pageId);
+            if(target) {
+                target.classList.add('active');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // --- PRODUCTS & UI ---
+        function renderProducts(items, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            items.forEach((product, index) => {
+                // Stagger animation delay
+                const delay = index * 100;
+                
+                const card = `
+                    <div class="product-card bg-white rounded-xl overflow-hidden shadow-sm group cursor-pointer animate-fade-in-up" style="animation-delay: ${delay}ms" onclick="openProductModal(${product.id})">
+                        <div class="relative h-[300px] overflow-hidden bg-gray-100">
+                            <img src="${product.image}" alt="${product.name}" class="product-image w-full h-full object-cover">
+                            <!-- Quick Overlay Actions -->
+                            <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center gap-3 actions">
+                                <button onclick="event.stopPropagation(); openProductModal(${product.id})" class="w-12 h-12 bg-white text-primary rounded-full shadow-lg flex items-center justify-center hover:bg-primary hover:text-white transition transform hover:scale-110" title="Quick View">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); addToCart(${product.id})" class="w-12 h-12 bg-white text-primary rounded-full shadow-lg flex items-center justify-center hover:bg-accent hover:text-white transition transform hover:scale-110" title="Add to Cart">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                            </div>
+                            <!-- Tags -->
+                            ${index < 3 ? '<span class="absolute top-3 left-3 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded">HOT</span>' : ''}
+                        </div>
+                        <div class="p-5">
+                            <span class="text-xs text-gray-400 uppercase tracking-wide font-semibold">${product.category}</span>
+                            <h3 class="text-lg font-bold text-gray-900 truncate mb-1 group-hover:text-accent transition">${product.name}</h3>
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-bold text-primary">${product.price.toLocaleString()} ฿</span>
+                                <div class="text-yellow-400 text-xs">
+                                    <i class="fa-solid fa-star"></i> 4.8
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function filterCategory(category) {
+            router('shop-listing');
+            let filtered = products;
+            let title = "สินค้าทั้งหมด";
+
+            if (category !== 'all') {
+                filtered = products.filter(p => p.category === category);
+                if(category === 'men') title = "แฟชั่นผู้ชาย (Men)";
+                if(category === 'women') title = "แฟชั่นผู้หญิง (Women)";
+                if(category === 'kids') title = "แฟชั่นเด็ก (Kids)";
+            }
+
+            document.getElementById('shop-title').innerText = title;
+            renderProducts(filtered, 'product-grid');
+        }
+
+        // --- PRODUCT MODAL & GALLERY ---
+        function openProductModal(id) {
+            const product = products.find(p => p.id === id);
+            currentProduct = product;
+
+            // Set Content
+            document.getElementById('modal-main-image').src = product.image;
+            document.getElementById('modal-title').innerText = product.name;
+            document.getElementById('modal-category').innerText = product.category;
+            document.getElementById('modal-price').innerText = product.price.toLocaleString() + ' ฿';
+            
+            // Set Thumbnails (Mockup: Using same image or slight variations if available, here repeating for demo)
+            const thumbs = document.querySelectorAll('.thumbnail');
+            thumbs.forEach((img, i) => {
+                // In a real app, product would have 'images': [url1, url2...]
+                // Here we just use the main image and add a parameter to force refresh/simulate diff logic if needed, 
+                // but Unsplash url with same params is fine for mockup consistency
+                img.src = product.image; 
+                if(i === 0) img.classList.add('border-accent', 'opacity-100');
+                else img.classList.remove('border-accent', 'opacity-100');
+            });
+
+            // Set Button Action
+            const btn = document.getElementById('modal-add-btn');
+            btn.onclick = () => { addToCart(product.id); closeProductModal(); };
+
+            // Show Modal
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('product-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('product-modal-content');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function switchImage(el) {
+            // Update Main Image
+            document.getElementById('modal-main-image').src = el.src;
+            // Update Active State
+            document.querySelectorAll('.thumbnail').forEach(t => {
+                t.classList.remove('border-accent', 'opacity-100');
+                t.classList.add('border-transparent', 'opacity-70');
+            });
+            el.classList.remove('border-transparent', 'opacity-70');
+            el.classList.add('border-accent', 'opacity-100');
+        }
+
+        // --- CART ---
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            const content = document.getElementById('cart-content');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                content.classList.add('translate-x-full');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(i => i.id === id);
+
+            if (existing) existing.quantity++;
+            else cart.push({ ...product, quantity: 1 });
+
+            updateCartUI();
+            showToast(`เพิ่ม <b>${product.name}</b> แล้ว`);
+            
+            // Animation Badge
+            const badge = document.getElementById('cart-count');
+            badge.classList.add('scale-150');
+            setTimeout(() => badge.classList.remove('scale-150'), 200);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+        }
+
+        function updateQuantity(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) removeFromCart(id);
+                else updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const countBadge = document.getElementById('cart-count');
+            const totalLabel = document.getElementById('cart-total-items');
+            const totalPriceLabel = document.getElementById('cart-total-price');
+
+            const totalCount = cart.reduce((sum, i) => sum + i.quantity, 0);
+            countBadge.innerText = totalCount;
+            countBadge.classList.toggle('scale-0', totalCount === 0);
+            totalLabel.innerText = `${totalCount} รายการ`;
+
+            const total = cart.reduce((sum, i) => sum + (i.price * i.quantity), 0);
+            totalPriceLabel.innerText = total.toLocaleString() + ' ฿';
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-gray-400">
+                    <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-basket-shopping text-4xl text-gray-300"></i>
+                    </div>
+                    <p class="text-lg font-medium">ตะกร้าของคุณยังว่างอยู่</p>
+                    <button onclick="toggleCart(); router('shop-all')" class="mt-4 px-6 py-2 border border-primary text-primary rounded-full hover:bg-primary hover:text-white transition">เลือกซื้อสินค้า</button>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="flex py-4 gap-4 border-b border-gray-100 last:border-0 animate-fade-in-up">
+                    <div class="w-20 h-20 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
+                        <img src="${item.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-sm text-gray-800 line-clamp-1">${item.name}</h4>
+                            <p class="text-xs text-gray-500">${item.category}</p>
+                        </div>
+                        <div class="flex justify-between items-end">
+                            <div class="text-primary font-bold">${item.price.toLocaleString()} ฿</div>
+                            <div class="flex items-center bg-gray-100 rounded-md">
+                                <button onclick="updateQuantity(${item.id}, -1)" class="px-2 py-1 text-gray-500 hover:text-primary transition">-</button>
+                                <span class="px-2 text-xs font-bold">${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)" class="px-2 py-1 text-gray-500 hover:text-primary transition">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="text-gray-300 hover:text-danger self-start transition"><i class="fa-solid fa-times"></i></button>
+                </div>
+            `).join('');
+        }
+
+        // --- CHECKOUT ---
+        function goToCheckout() {
+            if (cart.length === 0) {
+                showToast("ตะกร้าสินค้าว่างเปล่า", "error");
+                return;
+            }
+            toggleCart();
+            renderCheckout();
+            router('checkout');
+        }
+
+        function renderCheckout() {
+            const container = document.getElementById('checkout-items');
+            let subtotal = 0;
+            
+            container.innerHTML = cart.map(item => {
+                subtotal += item.price * item.quantity;
+                return `
+                    <div class="flex justify-between items-center text-sm py-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded overflow-hidden bg-gray-100">
+                                <img src="${item.image}" class="w-full h-full object-cover">
+                            </div>
+                            <div>
+                                <p class="font-bold text-gray-800">${item.name}</p>
+                                <p class="text-xs text-gray-500">จำนวน: ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <span class="font-medium">${(item.price * item.quantity).toLocaleString()} ฿</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('checkout-subtotal').innerText = subtotal.toLocaleString() + ' ฿';
+            document.getElementById('checkout-final-total').innerText = (subtotal + 50).toLocaleString() + ' ฿';
+            document.getElementById('checkout-total-btn').innerText = (subtotal + 50).toLocaleString();
+        }
+
+        function processPayment() {
+            const btn = document.querySelector('#checkout-form button');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span class="loader align-middle mr-2"></span> กำลังประมวลผล...';
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
+
+            setTimeout(() => {
+                cart = [];
+                updateCartUI();
+                router('home');
+                
+                // Success Animation Modal or Alert could go here
+                showToast("ชำระเงินเรียบร้อย! ขอบคุณที่ใช้บริการ");
+                
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-not-allowed');
+                document.getElementById('checkout-form').reset();
+            }, 2500);
+        }
+
+        // --- AUTH & UTILS ---
+        function simulateLogin() {
+            const email = document.getElementById('email').value;
+            if(email) {
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('user-profile').classList.remove('hidden');
+                showToast("ยินดีต้อนรับกลับสู่ MODA");
+            } else {
+                showToast("กรุณากรอกอีเมล");
+            }
+        }
+        function simulateLogout() {
+            document.getElementById('user-profile').classList.add('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+            showToast("ออกจากระบบเรียบร้อย");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-msg").innerHTML = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
